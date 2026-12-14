@@ -1,0 +1,11 @@
+{
+  "title": "Garbanzos al limón con espinacas",
+  "category": "Comida",
+  "minutes": 20,
+  "servings": 2,
+  "ingredients": ["400 g de garbanzos cocidos y escurridos", "200 g de espinacas frescas", "15 g de aceite de oliva", "2 dientes de ajo", "1 limón (ralladura y zumo al gusto)", "1 cucharadita de comino", "Sal y pimienta al gusto"],
+  "steps": ["Lava las espinacas y escurre los garbanzos. Pica el ajo.", "Calienta el aceite a fuego medio. Cocina el ajo 1 minuto sin que se queme.", "Añade los garbanzos y el comino. Saltea 5 minutos.", "Incorpora las espinacas y remueve hasta que se ablanden, unos 3 minutos.", "Apaga el fuego. Añade ralladura y zumo de limón al gusto. Ajusta sal y pimienta y reparte en dos platos."],
+  "nutrition": {"kcal": 410, "protein_g": 19, "carbs_g": 48, "fat_g": 12, "estimated": true},
+  "notes": "Receta de ejemplo. Nutrición aproximada por ración; varía según los garbanzos y las cantidades reales.",
+  "source": "Ejemplo de ComidApp"
+}
