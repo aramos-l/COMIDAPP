@@ -22,6 +22,22 @@ jobs:
           fi
       - uses: gradle/actions/setup-gradle@v5
       - run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+      - name: Indicar pruebas fallidas en el commit
+        if: failure()
+        run: |
+          python3 - <<'PYTHON'
+          import pathlib, xml.etree.ElementTree as ET
+          seen = set()
+          for f in pathlib.Path("app/build/test-results").rglob("TEST-*.xml"):
+              for case in ET.parse(f).iter("testcase"):
+                  for error in case.findall("failure") + case.findall("error"):
+                      stack = (error.text or "").splitlines()
+                      lines = [line.strip() for line in stack if "Caused by:" in line or "at es.comidapp." in line]
+                      message = " ".join([error.get("message", "")] + lines)[:700]
+                      if message not in seen:
+                          print(f"::error::{case.get('name')} {message}")
+                          seen.add(message)
+          PYTHON
       - uses: actions/upload-artifact@v6
         with:
           name: ComidApp-prueba
