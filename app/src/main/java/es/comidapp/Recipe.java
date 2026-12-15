@@ -7,7 +7,11 @@ import java.util.*;
 /** Portable recipe format shared by storage, file import and ChatGPT. */
 public final class Recipe {
     public String id = UUID.randomUUID().toString();
-    public String title, category = "Otros", notes = "", source = "";
+    public String title, photo = "", notes = "", source = "";
+    public static final List<String> MEALS = Collections.unmodifiableList(Arrays.asList(
+            "Desayuno", "Almuerzo", "Comida", "Merienda", "Cena"));
+    public final Set<String> categories = new LinkedHashSet<>();
+    public String tags() { return String.join(" · ", categories); }
     public int minutes = 0, servings = 1;
     public boolean favorite;
     public List<String> ingredients = new ArrayList<>(), steps = new ArrayList<>();
@@ -19,7 +23,7 @@ public final class Recipe {
         return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).trim();
     }
     public boolean matches(String query) {
-        String haystack = normalize(title + " " + category + " " + String.join(" ", ingredients) + " " + notes);
+        String haystack = normalize(title + " " + tags() + " " + String.join(" ", ingredients) + " " + notes);
         for (String word : normalize(query).split("\\s+")) if (!haystack.contains(word)) return false;
         return true;
     }
@@ -65,8 +69,23 @@ public final class Recipe {
         if (r.id.isEmpty()) r.id = UUID.randomUUID().toString();
         r.title = text(o,"title","",180);
         if (r.title.isEmpty()) throw new JSONException("Falta el nombre de la receta (title).");
-        r.category = text(o,"category","Otros",60);
-        if (r.category.isEmpty()) r.category = "Otros";
+        // Older backups have a single free-form category. Keep custom names editable.
+        Object raw = o.has("categories") ? o.opt("categories") : o.opt("category");
+        if (raw != null && raw != JSONObject.NULL) {
+            JSONArray tags = raw instanceof JSONArray ? (JSONArray)raw : new JSONArray().put(raw);
+            if (tags.length() > 10) throw new JSONException("Demasiadas etiquetas.");
+            for (int i=0; i<tags.length(); i++) {
+                Object item = tags.get(i);
+                if (!(item instanceof String) || ((String)item).length()>60)
+                    throw new JSONException("Revisa las etiquetas de comida.");
+                String tag = ((String)item).trim();
+                for (String meal : MEALS) if (meal.equalsIgnoreCase(tag)) tag = meal;
+                if (!tag.isEmpty()) r.categories.add(tag);
+            }
+        }
+        r.photo = text(o,"photo","",64);
+        if (!r.photo.isEmpty() && !r.photo.matches("[0-9a-f-]{36}[.]jpg"))
+            throw new JSONException("Referencia de foto incorrecta.");
         r.notes = text(o,"notes","",12000);
         r.source = text(o,"source","",2000);
         r.minutes = integer(o,"minutes",0,0,10080);
@@ -82,9 +101,10 @@ public final class Recipe {
     }
     public JSONObject toJson() throws JSONException {
         JSONObject o = new JSONObject();
-        o.put("id",id).put("title",title).put("category",category).put("minutes",minutes)
+        o.put("id",id).put("title",title).put("categories",new JSONArray(categories)).put("minutes",minutes)
             .put("servings",servings).put("favorite",favorite).put("ingredients",new JSONArray(ingredients))
             .put("steps",new JSONArray(steps)).put("notes",notes).put("source",source);
+        if (!photo.isEmpty()) o.put("photo",photo);
         JSONObject n = new JSONObject().put("kcal",kcal==null?JSONObject.NULL:kcal)
             .put("protein_g",protein==null?JSONObject.NULL:protein).put("carbs_g",carbs==null?JSONObject.NULL:carbs)
             .put("fat_g",fat==null?JSONObject.NULL:fat).put("estimated",estimated);

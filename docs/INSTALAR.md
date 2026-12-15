@@ -1,36 +1,29 @@
-# Instalar ComidApp en tu móvil
-
-## Descarga directa de esta primera versión
-
-Cuando estos archivos estén subidos a GitHub, puedes descargar el APK personal directamente:
+# Instalar ComidApp Recetas en Android
 
 [Descargar ComidApp.apk](https://github.com/aramos-l/COMIDAPP/raw/refs/heads/main/downloads/ComidApp.apk)
 
-Ábrelo desde Descargas y sigue las instrucciones de instalación de Android. Este APK usa la clave personal retenida en la nube y puede actualizarse con futuras versiones que usen esa misma clave. El código de la aplicación y su APK están juntos en el repositorio para facilitar esta primera entrega. La suma SHA-256 está en `downloads/ComidApp.apk.sha256`.
+Abre el enlace desde Android 8 o posterior. Toca el archivo en Descargas y pulsa **Instalar**. Si Android lo pide, permite al navegador instalar aplicaciones de esta fuente. Puedes retirar el permiso después.
 
-## Desde GitHub Releases (publicaciones posteriores)
+## Si tienes la primera ComidApp
 
-1. Abre `https://github.com/aramos-l/COMIDAPP/releases` en el navegador de tu Android.
-2. En la versión más reciente, despliega **Assets** y toca **ComidApp.apk**. No descargues «Source code».
-3. Abre el archivo descargado. Si Android lo pide, permite a ese navegador instalar aplicaciones de esta fuente.
-4. Pulsa **Instalar**. Después puedes retirar ese permiso al navegador.
+La versión 0.2.0 se instala al lado de la 0.1.0 porque no disponemos de la firma anterior. Puedes distinguirlas por el icono. El nuevo es naranja y el antiguo, verde.
 
-No hace falta Google Play ni conectar el móvil al ordenador. Si el repositorio es privado, inicia sesión en GitHub con una cuenta que tenga acceso.
+1. En la app verde, entra en **Copia de seguridad y ayuda → Exportar todas mis recetas**. Guarda el JSON en Descargas.
+2. Instala y abre **ComidApp Recetas**, la de icono naranja.
+3. Pulsa **+ → Importar recetas → Abrir archivo o copia**, elige el JSON, comprueba los títulos y pulsa **Guardar**.
+4. Abre tu receta y revisa sus datos. Conserva la aplicación antigua hasta comprobar que se ha importado bien.
 
-Para actualizar, descarga el APK nuevo y ábrelo. Android conserva los datos si el identificador de aplicación y la clave de firma son los mismos. Haz una copia desde **Copia de seguridad y ayuda → Exportar todas mis recetas** antes de actualizar. Si Android dice que hay un conflicto de firma, **no desinstales** sin exportar antes: necesitas una versión firmada con la clave anterior.
+La nueva app guarda las recetas y fotos en el móvil. Para moverlas a otro dispositivo, usa **Ajustes → Exportar todas mis recetas**. La copia será un ZIP si incluye fotos o un JSON si solo hay texto. Abre el ZIP directamente desde la opción de importación sin descomprimirlo. Al restaurar se añaden las recetas que faltan y se omiten las que coinciden por nombre o identificador.
 
-## Preparar la primera publicación
+## Firma para futuras actualizaciones
 
-El código y los workflows deben estar primero en la rama `main` de GitHub. Este documento no significa que ya exista una Release.
+Desde la versión 0.2.0 la aplicación usa el identificador `es.comidapp.recetario`. Para actualizar manteniendo los datos, usa la misma firma, el mismo identificador y un código de versión superior.
 
-1. Genera el APK personal con `source scripts/cloud-env.sh` y `python3 scripts/build-personal-apk.py` en la nube. La carpeta ignorada `.signing/` guarda la clave y sus credenciales. Conserva una copia privada en un lugar seguro: perderla impide actualizar las instalaciones anteriores con la misma firma.
-2. En GitHub → repositorio → **Settings → Secrets and variables → Actions**, configura:
-   - `COMIDAPP_KEYSTORE_BASE64`: contenido del archivo `.signing/comidapp.jks` codificado en base64, sin saltos de línea.
-   - `COMIDAPP_STORE_PASSWORD`, `COMIDAPP_KEY_PASSWORD` y `COMIDAPP_KEY_ALIAS`: valores del archivo privado `.signing/credentials.json`.
-3. Introduce esos valores solo en los campos seguros de GitHub; no los pegues en chats, issues, commits ni registros. No uses la clave de depuración para las publicaciones.
-4. En **Actions → Publicar APK instalable → Run workflow**, selecciona `main` e indica una versión nueva, como `0.1.0`.
-5. Al terminar, aparecerá una Release con `ComidApp.apk` y su suma SHA-256. Las siguientes ejecuciones usan la misma clave y un código de versión creciente. No reutilices etiquetas de versión.
+Guarda el archivo privado de firma de esta versión en un lugar seguro. Contiene la clave y la contraseña codificadas en base64. Quien tenga el archivo puede firmar la aplicación. Nunca lo añadas al repositorio.
 
-El APK personal construido en la nube tiene código de versión 1. Las Releases de GitHub comienzan por encima de 100 y pueden actualizarlo si se usan sus mismas credenciales de firma.
+1. En [el formulario de secretos de Actions](https://github.com/aramos-l/COMIDAPP/settings/secrets/actions/new) escribe `COMIDAPP_SIGNING` en **Name**.
+2. Pega el contenido completo del archivo privado en **Secret** y pulsa **Add secret**. Solo se configura una vez.
+3. Para publicar una versión futura, selecciona **Actions → Publicar APK instalable → Run workflow**, elige `main` y especifica una versión nueva como `0.2.1`.
+4. Descarga **ComidApp.apk** en [Releases](https://github.com/aramos-l/COMIDAPP/releases). El workflow valida el certificado, compila y publica el APK y su huella SHA-256. El adjunto de pruebas del workflow de comprobación usa otra firma.
 
-El workflow **Comprobar Android** también adjunta un APK de prueba a sus resultados. Es un ZIP de artefactos, requiere sesión de GitHub y usa firma de depuración que puede cambiar entre ejecuciones. Para uso habitual y actualizaciones, usa el APK firmado de Releases.
+Guardar el secreto no lanza una publicación. La descarga directa de la primera sección corresponde al APK versionado en la rama principal.

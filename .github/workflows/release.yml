@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Versión nueva (por ejemplo 0.1.0; no reutilizar)'
+        description: 'Versión nueva (por ejemplo 0.2.0; no reutilizar)'
         required: true
-        default: '0.1.0'
+        default: '0.2.0'
 permissions:
   contents: write
 concurrency:
@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,26 +28,15 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Usa una versión x.y.z'; exit 1; }
-      - name: Preparar firma privada
+      - name: Probar aplicación
+        run: ./gradlew testDebugUnitTest lintRelease
+      - name: Firmar con la clave de ComidApp Recetas
         env:
-          KEYSTORE_B64: ${{ secrets.COMIDAPP_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.COMIDAPP_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.COMIDAPP_KEY_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.COMIDAPP_KEY_ALIAS }}
-        run: |
-          test -n "$KEYSTORE_B64" && test -n "$STORE_PASSWORD" && test -n "$KEY_PASSWORD" && test -n "$KEY_ALIAS" || { echo 'Configura los cuatro secretos de firma descritos en docs/INSTALAR.md'; exit 1; }
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/comidapp.jks"
-          chmod 600 "$RUNNER_TEMP/comidapp.jks"
-      - name: Comprobar y compilar
-        env:
-          COMIDAPP_KEYSTORE: ${{ runner.temp }}/comidapp.jks
-          COMIDAPP_STORE_PASSWORD: ${{ secrets.COMIDAPP_STORE_PASSWORD }}
-          COMIDAPP_KEY_PASSWORD: ${{ secrets.COMIDAPP_KEY_PASSWORD }}
-          COMIDAPP_KEY_ALIAS: ${{ secrets.COMIDAPP_KEY_ALIAS }}
+          COMIDAPP_SIGNING: ${{ secrets.COMIDAPP_SIGNING }}
           COMIDAPP_VERSION_NAME: ${{ inputs.version }}
         run: |
           export COMIDAPP_VERSION_CODE=$((GITHUB_RUN_NUMBER + 100))
-          ./gradlew testDebugUnitTest lintRelease assembleRelease
+          python3 scripts/build-personal-apk.py
           cp app/build/outputs/apk/release/app-release.apk ComidApp.apk
           sha256sum ComidApp.apk > ComidApp.apk.sha256
       - name: Publicar descarga en Releases
@@ -55,6 +45,3 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           gh release create "v$VERSION" ComidApp.apk ComidApp.apk.sha256 --target "$GITHUB_SHA" --title "ComidApp $VERSION" --notes 'Descarga ComidApp.apk desde tu Android. Las actualizaciones conservan tus recetas si se usa la misma clave de firma. Exporta una copia de seguridad antes de actualizar.'
-      - name: Borrar clave temporal
-        if: always()
-        run: rm -f "$RUNNER_TEMP/comidapp.jks"

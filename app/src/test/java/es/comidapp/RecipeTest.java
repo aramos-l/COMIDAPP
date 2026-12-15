@@ -35,7 +35,7 @@ public class RecipeTest {
     }
     @Test public void promptExampleIsActuallyImportable() throws Exception {
         String prompt=MainActivity.PROMPT;
-        String json=prompt.substring(prompt.indexOf('{'),prompt.indexOf("}. Ingredientes")+1);
+        String json=prompt.substring(prompt.indexOf('['),prompt.lastIndexOf(']')+1);
         assertEquals(1,Recipe.parseImport(json).size());
     }
 }

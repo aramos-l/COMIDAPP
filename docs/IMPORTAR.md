@@ -1,39 +1,38 @@
-# Una receta de ChatGPT a ComidApp
+# Importar una o varias recetas
 
-1. Abre ComidApp → **Importar → Copiar petición para ChatGPT**.
-2. Vuelve al chat donde tienes la receta, pega la petición y envíala.
-3. Copia el bloque JSON de la respuesta.
-4. Vuelve a ComidApp y pégalo en el cuadro de importación.
-5. Pulsa **Revisar importación**, comprueba cantidades y raciones y toca **Guardar**.
+1. Pulsa **+ → Importar recetas → Copiar petición para ChatGPT**.
+2. Pega la petición en el chat donde están las recetas. Puedes indicar cuáles quieres incluir.
+3. Copia el bloque completo de la respuesta en la app o abre el archivo que hayas descargado.
+4. Pulsa **Revisar importación** y comprueba la lista. **Guardar** añade todas las recetas nuevas a la vez.
 
-Si ChatGPT permite descargar un archivo, pídele `receta.comidapp.json`, descárgalo y usa **Abrir archivo de receta o copia**. También puedes compartir texto JSON desde otra aplicación hacia ComidApp si su menú de compartir lo permite. No hay conexión directa con ChatGPT: funciona con cualquier chat capaz de producir este formato.
+También puedes usar **Compartir** desde otra aplicación para enviar texto JSON a ComidApp Recetas. No hace falta conectar las cuentas.
 
-## Formato
-
-Ejemplo completo: [receta.comidapp.json](../examples/receta.comidapp.json).
+## Ejemplo con dos recetas
 
 ```json
-{
-  "title": "Mi receta",
-  "category": "Cena",
-  "minutes": 20,
-  "servings": 2,
-  "ingredients": ["200 g de un ingrediente", "1 cucharada de otro"],
-  "steps": ["Primer paso", "Segundo paso"],
-  "nutrition": {
-    "kcal": null,
-    "protein_g": null,
-    "carbs_g": null,
-    "fat_g": null,
-    "estimated": true
+[
+  {
+    "title": "Yogur con plátano",
+    "categories": ["Desayuno", "Merienda"],
+    "minutes": 5,
+    "servings": 1,
+    "ingredients": ["125 g de yogur natural", "1 plátano"],
+    "steps": ["Pela y trocea el plátano.", "Mézclalo con el yogur."],
+    "nutrition": {"kcal": 180, "protein_g": 6, "carbs_g": 33, "fat_g": 4, "estimated": true}
   },
-  "notes": "Mi truco personal",
-  "source": "Origen o enlace, si lo hay"
-}
+  {
+    "title": "Tomate aliñado",
+    "categories": ["Almuerzo", "Comida", "Cena"],
+    "minutes": 5,
+    "servings": 2,
+    "ingredients": ["2 tomates", "1 cucharada de aceite de oliva", "Sal al gusto"],
+    "steps": ["Lava los tomates y córtalos.", "Aliña con el aceite y la sal."]
+  }
+]
 ```
 
-Los ingredientes corresponden a **toda la receta**, pero los nutrientes son **por ración**. Usa números, no textos como «300 kcal». `null` significa desconocido; 0 significa cero real. `estimated: true` indica una estimación; false indica valores introducidos como no estimados, no verificados por ComidApp. El importador admite un objeto, una lista de recetas o una copia `{ "schemaVersion": 1, "recipes": [...] }`, con o sin las vallas de código Markdown. `minutes` es un entero entre 0 y 10080 y `servings` entre 1 y 1000. Se necesitan nombre, al menos un ingrediente y un paso.
+Los ingredientes son para el total de raciones. Los nutrientes son por ración y pueden ser estimaciones. Si desconoces una cifra, usa `null`. Los minutos van de 0 a 10080 y las raciones de 1 a 1000. El título, los ingredientes y los pasos son obligatorios.
 
-La importación valida el lote entero antes de guardar nada. Omite coincidencias por identificador o nombre, ignorando tildes y mayúsculas; no sobrescribe las recetas existentes. Para una variante, cambia el nombre. Para modificar una receta existente, usa **Editar receta**. Una copia exportada conserva favoritos e identificadores; se puede importar en una instalación nueva. Una colección vacía exportada no contiene recetas que importar.
+También se admite una receta suelta, un bloque Markdown de JSON o una copia con `schemaVersion` 1 y `recipes`. Las categorías antiguas en `category` se conservan. Se valida el lote completo y se omiten duplicados por nombre, ignorando tildes y mayúsculas, o identificador. Para actualizar una receta, edítala en la aplicación.
 
-No se importan automáticamente páginas web, fotos ni texto libre: pídele antes a ChatGPT que lo convierta al formato indicado. Revisa siempre ingredientes, pasos, raciones y estimaciones antes de guardar.
+Para añadir una foto, abre la receta, toca el lápiz y elige **Añadir foto**. Las fotos viajan en la copia ZIP generada por ComidApp.
